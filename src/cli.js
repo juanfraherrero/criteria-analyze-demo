@@ -22,5 +22,9 @@ switch (cmd) {
     notes.splice(idx, 1); save(notes); out(`deleted ${id}`); break;
   }
   case 'list': out(notes.map((n) => ({ ...n, done: n.done === true }))); break;
-  default: out('usage: notes <add|list|done|delete> [--json]');
+  case 'search': {
+    const term = rest.join(' ').toLowerCase();
+    out(notes.filter((n) => n.text.toLowerCase().includes(term)).map((n) => ({ ...n, done: n.done === true }))); break;
+  }
+  default: out('usage: notes <add|list|done|delete|search> [--json]');
 }
