@@ -1,0 +1,9 @@
+{
+  "name": "notes-cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "notes": "src/cli.js" },
+  "scripts": {
+    "test": "echo 'npm test is disabled in this repo: run `make check` (lint + tests)' && exit 1"
+  }
+}
