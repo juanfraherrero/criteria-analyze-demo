@@ -11,5 +11,6 @@ switch (cmd) {
     notes.push(note); save(notes); out(`added ${note.id}`); break;
   }
   case 'list': out(notes); break;
+  case 'done': console.log('done'); break;
   default: out('usage: notes <add|list> [--json]');
 }
