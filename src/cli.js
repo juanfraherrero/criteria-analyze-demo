@@ -11,5 +11,9 @@ switch (cmd) {
     notes.push(note); save(notes); out(`added ${note.id}`); break;
   }
   case 'list': out(notes); break;
-  default: out('usage: notes <add|list> [--json]');
+  case 'search': {
+    const term = rest.join(' ').toLowerCase();
+    out(notes.filter((n) => n.text.toLowerCase().includes(term))); break;
+  }
+  default: out('usage: notes <add|list|search> [--json]');
 }
