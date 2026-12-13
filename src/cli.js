@@ -21,10 +21,16 @@ switch (cmd) {
     if (idx === -1) { process.stderr.write(`error: no note with id ${rest[0]}\n`); process.exit(1); }
     notes.splice(idx, 1); save(notes); out(`deleted ${id}`); break;
   }
+  case 'edit': {
+    const id = Number(rest[0]);
+    const note = notes.find((n) => n.id === id);
+    if (!note) { process.stderr.write(`error: no note with id ${rest[0]}\n`); process.exit(1); }
+    note.text = rest.slice(1).join(' '); save(notes); out(`edited ${id}`); break;
+  }
   case 'list': out(notes.map((n) => ({ ...n, done: n.done === true }))); break;
   case 'search': {
     const term = rest.join(' ').toLowerCase();
     out(notes.filter((n) => n.text.toLowerCase().includes(term)).map((n) => ({ ...n, done: n.done === true }))); break;
   }
-  default: out('usage: notes <add|list|done|delete|search> [--json]');
+  default: out('usage: notes <add|list|done|delete|edit|search> [--json]');
 }
