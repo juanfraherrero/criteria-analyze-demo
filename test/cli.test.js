@@ -90,6 +90,20 @@ test('edit errors on unknown id', () => {
   );
 });
 
+test('count prints totals', () => {
+  const notes = [{ id: 1, text: 'a', done: true }, { id: 2, text: 'b' }, { id: 3, text: 'c', done: false }];
+  assert.equal(run(['count'], notes).trim(), '3 notes, 1 done');
+});
+
+test('count --json', () => {
+  const notes = [{ id: 1, text: 'a', done: true }, { id: 2, text: 'b' }, { id: 3, text: 'c' }];
+  assert.deepEqual(JSON.parse(run(['count', '--json'], notes)), { total: 3, done: 1 });
+});
+
+test('count with no notes', () => {
+  assert.equal(run(['count']).trim(), '0 notes, 0 done');
+});
+
 test('delete errors on unknown id', () => {
   assert.throws(
     () => run(['delete', '9'], [{ id: 1, text: 'a' }]),

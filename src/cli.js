@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { load, save } from './store.js';
-import { out } from './output.js';
+import { out, json } from './output.js';
 
 const [cmd, ...rest] = process.argv.slice(2).filter((a) => a !== '--json');
 const notes = load();
@@ -32,5 +32,9 @@ switch (cmd) {
     const term = rest.join(' ').toLowerCase();
     out(notes.filter((n) => n.text.toLowerCase().includes(term)).map((n) => ({ ...n, done: n.done === true }))); break;
   }
-  default: out('usage: notes <add|list|done|delete|edit|search> [--json]');
+  case 'count': {
+    const done = notes.filter((n) => n.done === true).length;
+    out(json ? { total: notes.length, done } : `${notes.length} notes, ${done} done`); break;
+  }
+  default: out('usage: notes <add|list|done|delete|edit|search|count> [--json]');
 }
