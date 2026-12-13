@@ -4,5 +4,5 @@ export function out(value) {
   else process.stdout.write((typeof value === 'string' ? value : formatNotes(value)) + '\n');
 }
 function formatNotes(notes) {
-  return notes.map((n) => `${n.id}. ${n.text}`).join('\n');
+  return notes.map((n) => `${n.done ? '[x]' : '[ ]'} ${n.id}. ${n.text}`).join('\n');
 }

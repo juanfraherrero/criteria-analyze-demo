@@ -14,7 +14,34 @@ export function run(args, notes = []) {
 
 test('add then list', () => {
   assert.match(run(['add', 'buy', 'milk']), /added 1/);
-  assert.equal(run(['list'], [{ id: 1, text: 'a' }]).trim(), '1. a');
+  assert.equal(run(['list'], [{ id: 1, text: 'a' }]).trim(), '[ ] 1. a');
+});
+
+test('done marks a note as done', () => {
+  assert.match(run(['done', '2'], [{ id: 1, text: 'a' }, { id: 2, text: 'b' }]), /done 2/);
+});
+
+test('list shows [x] for done and [ ] for others', () => {
+  const notes = [{ id: 1, text: 'a', done: true }, { id: 2, text: 'b' }];
+  assert.equal(run(['list'], notes).trim(), '[x] 1. a\n[ ] 2. b');
+});
+
+test('list --json includes done boolean', () => {
+  const notes = [{ id: 1, text: 'a', done: true }, { id: 2, text: 'b' }];
+  assert.deepEqual(JSON.parse(run(['list', '--json'], notes)).map((n) => n.done), [true, false]);
+});
+
+test('done persists across invocations', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'notes-'));
+  const file = join(dir, 'notes.json');
+  writeFileSync(file, JSON.stringify([{ id: 1, text: 'a' }]));
+  const env = { ...process.env, NOTES_FILE: file };
+  execFileSync('node', ['src/cli.js', 'done', '1'], { env });
+  assert.equal(execFileSync('node', ['src/cli.js', 'list'], { env }).toString().trim(), '[x] 1. a');
+});
+
+test('done with unknown id fails', () => {
+  assert.throws(() => run(['done', '9'], [{ id: 1, text: 'a' }]), /./);
 });
 
 const sample = [
@@ -24,11 +51,11 @@ const sample = [
 ];
 
 test('search is case-insensitive', () => {
-  assert.equal(run(['search', 'milk'], sample).trim(), '1. Buy Milk\n3. more MILK please');
+  assert.equal(run(['search', 'milk'], sample).trim(), '[ ] 1. Buy Milk\n[ ] 3. more MILK please');
 });
 
 test('search with --json', () => {
-  assert.deepEqual(JSON.parse(run(['search', 'BOB', '--json'], sample)), [{ id: 2, text: 'call bob' }]);
+  assert.deepEqual(JSON.parse(run(['search', 'BOB', '--json'], sample)), [{ id: 2, text: 'call bob', done: false }]);
 });
 
 test('search with no matches', () => {
@@ -42,7 +69,7 @@ test('delete removes a note and prints deleted <id>', () => {
   const env = { ...process.env, NOTES_FILE: file };
   const cli = (...a) => execFileSync('node', ['src/cli.js', ...a], { env }).toString();
   assert.equal(cli('delete', '1').trim(), 'deleted 1');
-  assert.equal(cli('list').trim(), '2. b');
+  assert.equal(cli('list').trim(), '[ ] 2. b');
   assert.match(cli('add', 'c'), /added 3/);
 });
 
