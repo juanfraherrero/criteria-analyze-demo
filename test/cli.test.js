@@ -43,3 +43,21 @@ test('done persists across invocations', () => {
 test('done with unknown id fails', () => {
   assert.throws(() => run(['done', '9'], [{ id: 1, text: 'a' }]), /./);
 });
+
+test('delete removes a note and prints deleted <id>', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'notes-'));
+  const file = join(dir, 'notes.json');
+  writeFileSync(file, JSON.stringify([{ id: 1, text: 'a' }, { id: 2, text: 'b' }]));
+  const env = { ...process.env, NOTES_FILE: file };
+  const cli = (...a) => execFileSync('node', ['src/cli.js', ...a], { env }).toString();
+  assert.equal(cli('delete', '1').trim(), 'deleted 1');
+  assert.equal(cli('list').trim(), '[ ] 2. b');
+  assert.match(cli('add', 'c'), /added 3/);
+});
+
+test('delete errors on unknown id', () => {
+  assert.throws(
+    () => run(['delete', '9'], [{ id: 1, text: 'a' }]),
+    (e) => e.status === 1 && /no note with id 9/.test(e.stderr.toString()),
+  );
+});
