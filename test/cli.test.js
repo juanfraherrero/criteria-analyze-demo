@@ -73,6 +73,23 @@ test('delete removes a note and prints deleted <id>', () => {
   assert.match(cli('add', 'c'), /added 3/);
 });
 
+test('edit replaces text and prints edited <id>', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'notes-'));
+  const file = join(dir, 'notes.json');
+  writeFileSync(file, JSON.stringify([{ id: 1, text: 'a' }, { id: 2, text: 'b', done: true }]));
+  const env = { ...process.env, NOTES_FILE: file };
+  const cli = (...a) => execFileSync('node', ['src/cli.js', ...a], { env }).toString();
+  assert.equal(cli('edit', '2', 'new', 'text').trim(), 'edited 2');
+  assert.equal(cli('list').trim(), '[ ] 1. a\n[x] 2. new text');
+});
+
+test('edit errors on unknown id', () => {
+  assert.throws(
+    () => run(['edit', '9', 'x'], [{ id: 1, text: 'a' }]),
+    (e) => e.status === 1 && /no note with id 9/.test(e.stderr.toString()),
+  );
+});
+
 test('delete errors on unknown id', () => {
   assert.throws(
     () => run(['delete', '9'], [{ id: 1, text: 'a' }]),
